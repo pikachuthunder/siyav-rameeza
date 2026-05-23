@@ -6,7 +6,7 @@ import ThankYouPage from './pages/ThankYouPage'
 import AdminPage from './pages/AdminPage'
 import './index.css'
 import weddingSong from './assets/wedding-song.mp3'
-const weddingSong = '/src/assets/wedding-song.mp3'
+
 
 function AudioProvider({ children }) {
   const audioRef = useRef(null)
