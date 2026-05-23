@@ -1,7 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import couple1 from '../assets/couple1.jpeg'
-
 const photos = [
   { src: couple1, alt: 'Siyav & Rameeza' },
 ]
