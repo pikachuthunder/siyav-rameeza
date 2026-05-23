@@ -1,20 +1,36 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 
+const SUPABASE_URL = 'https://slffujkzjijiiyrcxygl.supabase.co'
+const SUPABASE_KEY = 'sb_publishable_LQomdCdtzx7pIOYOilzTAg_CbWNOZ2d'
+
 const RELATIONS = [
   'Sister', 'Brother', 'Mother', 'Father',
   'Cousin', 'Aunt', 'Uncle', 'Grandmother', 'Grandfather',
   'Close Friend', 'Colleague', 'Other'
 ]
 
+async function saveRSVP(data) {
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/rsvps`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'apikey': SUPABASE_KEY,
+      'Authorization': `Bearer ${SUPABASE_KEY}`,
+      'Prefer': 'return=minimal'
+    },
+    body: JSON.stringify(data)
+  })
+  if (!res.ok) throw new Error('Failed to save')
+}
+
 export default function RSVPPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState({
     name: '',
     relation: '',
-    side: "Rameeza's family",
     event: 'Both',
-    familyCount: 1,
+    family_count: 1,
   })
   const [errors, setErrors] = useState({})
   const [submitting, setSubmitting] = useState(false)
@@ -23,8 +39,7 @@ export default function RSVPPage() {
     const e = {}
     if (!form.name.trim()) e.name = 'Please enter your name'
     if (!form.relation) e.relation = 'Please select your relation'
-    if (!form.event) e.event = 'Please select which event(s) you will attend'
-    if (!form.familyCount || form.familyCount < 1) e.familyCount = 'Please enter at least 1'
+    if (!form.family_count || form.family_count < 1) e.family_count = 'Please enter at least 1'
     return e
   }
 
@@ -32,17 +47,8 @@ export default function RSVPPage() {
     const e = validate()
     if (Object.keys(e).length > 0) { setErrors(e); return }
     setSubmitting(true)
-
     try {
-      const existing = await window.storage.get('rsvp-responses').catch(() => null)
-      const responses = existing ? JSON.parse(existing.value) : []
-      const newEntry = {
-        ...form,
-        id: Date.now(),
-        submittedAt: new Date().toISOString(),
-      }
-      responses.push(newEntry)
-      await window.storage.set('rsvp-responses', JSON.stringify(responses))
+      await saveRSVP(form)
       navigate('/thankyou')
     } catch (err) {
       console.error(err)
@@ -65,7 +71,6 @@ export default function RSVPPage() {
     fontSize: '16px',
     color: '#3D2B1F',
     outline: 'none',
-    transition: 'border-color 0.2s',
   })
 
   const labelStyle = {
@@ -89,24 +94,14 @@ export default function RSVPPage() {
       <style>{`
         @keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
         .rsvp-card { animation: fadeUp 0.8s ease forwards; }
-        select option { color: #3D2B1F; background: #FDFAF7; }
       `}</style>
 
       <div className="rsvp-card" style={{ width: '100%', maxWidth: '480px' }}>
-
         <div style={{ textAlign: 'center', marginBottom: '2.5rem' }}>
-          <div style={{
-            fontFamily: "'Noto Nastaliq Urdu', serif",
-            fontSize: '24px',
-            color: '#C9A84C',
-            direction: 'rtl',
-            marginBottom: '1rem',
-          }}>
+          <div style={{ fontFamily: "'Noto Nastaliq Urdu', serif", fontSize: '24px', color: '#C9A84C', direction: 'rtl', marginBottom: '1rem' }}>
             بِسْمِ اللَّهِ الرَّحْمَنِ الرَّحِيمِ
           </div>
-          <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '13px', color: '#C9A84C', letterSpacing: '0.22em' }}>
-            RSVP
-          </div>
+          <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '13px', color: '#C9A84C', letterSpacing: '0.22em', marginBottom: '0.5rem' }}>RSVP</div>
           <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: 'clamp(28px, 6vw, 38px)', color: '#3D2B1F', fontStyle: 'italic', lineHeight: 1.2 }}>
             Siyav & Rameeza
           </div>
@@ -116,14 +111,7 @@ export default function RSVPPage() {
           </div>
         </div>
 
-        <div style={{
-          background: '#FDFAF7',
-          border: '1px solid #EDE4D8',
-          padding: '2rem',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '1.5rem',
-        }}>
+        <div style={{ background: '#FDFAF7', border: '1px solid #EDE4D8', padding: '2rem', display: 'flex', flexDirection: 'column', gap: '1.5rem' }}>
           <div>
             <label style={labelStyle}>YOUR FULL NAME</label>
             <input
@@ -159,68 +147,37 @@ export default function RSVPPage() {
                   key={ev}
                   onClick={() => set('event', ev)}
                   style={{
-                    flex: 1,
-                    padding: '0.7rem 0.5rem',
+                    flex: 1, padding: '0.7rem 0.5rem',
                     border: `1px solid ${form.event === ev ? '#C9A84C' : '#EDE4D8'}`,
                     background: form.event === ev ? '#3D2B1F' : '#FDFAF7',
                     color: form.event === ev ? '#F5EFE6' : '#6B4C3B',
-                    fontFamily: 'Lato, sans-serif',
-                    fontSize: '10px',
-                    letterSpacing: '0.12em',
-                    cursor: 'pointer',
-                    borderRadius: '2px',
-                    transition: 'all 0.2s',
+                    fontFamily: 'Lato, sans-serif', fontSize: '10px',
+                    letterSpacing: '0.12em', cursor: 'pointer',
+                    borderRadius: '2px', transition: 'all 0.2s',
                   }}
                 >
                   {ev.toUpperCase()}
                 </button>
               ))}
             </div>
-            {errors.event && <div style={errStyle}>{errors.event}</div>}
           </div>
 
           <div>
             <label style={labelStyle}>NUMBER OF FAMILY MEMBERS ATTENDING (INCLUDING YOU)</label>
             <div style={{ display: 'flex', alignItems: 'center', gap: '1rem' }}>
               <button
-                onClick={() => set('familyCount', Math.max(1, form.familyCount - 1))}
-                style={{
-                  width: '36px', height: '36px',
-                  border: '1px solid #EDE4D8',
-                  background: '#FDFAF7',
-                  color: '#3D2B1F',
-                  fontSize: '18px',
-                  cursor: 'pointer',
-                  borderRadius: '2px',
-                  fontFamily: 'Lato, sans-serif',
-                  flexShrink: 0,
-                }}
+                onClick={() => set('family_count', Math.max(1, form.family_count - 1))}
+                style={{ width: '36px', height: '36px', border: '1px solid #EDE4D8', background: '#FDFAF7', color: '#3D2B1F', fontSize: '18px', cursor: 'pointer', borderRadius: '2px' }}
               >−</button>
-              <div style={{
-                flex: 1,
-                textAlign: 'center',
-                fontFamily: 'Cormorant Garamond, serif',
-                fontSize: '28px',
-                color: '#3D2B1F',
-              }}>
-                {form.familyCount}
+              <div style={{ flex: 1, textAlign: 'center', fontFamily: 'Cormorant Garamond, serif', fontSize: '28px', color: '#3D2B1F' }}>
+                {form.family_count}
               </div>
               <button
-                onClick={() => set('familyCount', form.familyCount + 1)}
-                style={{
-                  width: '36px', height: '36px',
-                  border: '1px solid #EDE4D8',
-                  background: '#FDFAF7',
-                  color: '#3D2B1F',
-                  fontSize: '18px',
-                  cursor: 'pointer',
-                  borderRadius: '2px',
-                  fontFamily: 'Lato, sans-serif',
-                  flexShrink: 0,
-                }}
+                onClick={() => set('family_count', form.family_count + 1)}
+                style={{ width: '36px', height: '36px', border: '1px solid #EDE4D8', background: '#FDFAF7', color: '#3D2B1F', fontSize: '18px', cursor: 'pointer', borderRadius: '2px' }}
               >+</button>
             </div>
-            {errors.familyCount && <div style={errStyle}>{errors.familyCount}</div>}
+            {errors.family_count && <div style={errStyle}>{errors.family_count}</div>}
           </div>
 
           <button
@@ -228,16 +185,10 @@ export default function RSVPPage() {
             disabled={submitting}
             style={{
               background: submitting ? '#EDE4D8' : '#3D2B1F',
-              color: '#F5EFE6',
-              border: 'none',
-              padding: '1rem',
-              fontFamily: 'Lato, sans-serif',
-              fontSize: '11px',
-              letterSpacing: '0.22em',
-              cursor: submitting ? 'not-allowed' : 'pointer',
-              borderRadius: '2px',
-              marginTop: '0.5rem',
-              transition: 'background 0.3s',
+              color: '#F5EFE6', border: 'none', padding: '1rem',
+              fontFamily: 'Lato, sans-serif', fontSize: '11px',
+              letterSpacing: '0.22em', cursor: submitting ? 'not-allowed' : 'pointer',
+              borderRadius: '2px', marginTop: '0.5rem', transition: 'background 0.3s',
             }}
             onMouseEnter={e => { if (!submitting) e.target.style.background = '#C9A84C' }}
             onMouseLeave={e => { if (!submitting) e.target.style.background = '#3D2B1F' }}
@@ -248,10 +199,10 @@ export default function RSVPPage() {
 
         <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
           <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '13px', color: '#6B4C3B', fontStyle: 'italic' }}>
-            Naif Grand Venue, Kasaragod
+            Naif Grand Venue, Dubai
           </div>
           <div style={{ fontFamily: 'Lato, sans-serif', fontSize: '11px', color: '#C9A84C', letterSpacing: '0.1em', marginTop: '0.3rem' }}>
-            4 Sept — Mehndi &nbsp;·&nbsp; 6 Sept — Nikkah
+            4 Sept — Mehndi · 6 Sept — Nikkah
           </div>
         </div>
       </div>
