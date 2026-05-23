@@ -199,7 +199,7 @@ export default function RSVPPage() {
 
         <div style={{ textAlign: 'center', marginTop: '1.5rem' }}>
           <div style={{ fontFamily: 'Cormorant Garamond, serif', fontSize: '13px', color: '#6B4C3B', fontStyle: 'italic' }}>
-            Naif Grand Venue, Dubai
+            Naif Grand Venue, Kasaragod
           </div>
           <div style={{ fontFamily: 'Lato, sans-serif', fontSize: '11px', color: '#C9A84C', letterSpacing: '0.1em', marginTop: '0.3rem' }}>
             4 Sept — Mehndi · 6 Sept — Nikkah
