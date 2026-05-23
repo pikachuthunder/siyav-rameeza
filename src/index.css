@@ -1,0 +1,29 @@
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Noto+Nastaliq+Urdu&family=Lato:wght@300;400&display=swap');
+
+:root {
+  --beige: #F5EFE6;
+  --beige-dark: #EDE4D8;
+  --blush: #F2C4CE;
+  --blush-dark: #E8A0B0;
+  --blush-deep: #C97F92;
+  --ink: #3D2B1F;
+  --ink-light: #6B4C3B;
+  --gold: #C9A84C;
+  --gold-light: #E8D5A3;
+  --white: #FDFAF7;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  background: var(--beige);
+  color: var(--ink);
+  font-family: 'Lato', sans-serif;
+  font-weight: 300;
+  min-height: 100vh;
+}
+
+.page {
+  min-height: 100vh;
+  background: var(--beige);
+}
